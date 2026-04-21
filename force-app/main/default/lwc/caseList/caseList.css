@@ -1,0 +1,39 @@
+.slds-text-color_success {
+    color: #04844b;
+}
+
+.slds-text-color_error {
+    color: #c23030;
+}
+
+.slds-text-color_warning {
+    color: #fe9a76;
+}
+
+.slds-box {
+    background: #f3f3f3;
+    border: 1px solid #d8d8d8;
+    border-radius: 4px;
+}
+
+lightning-card {
+    --slds-c-card-spacing-inline: 1rem;
+    --slds-c-card-spacing-block: 1rem;
+}
+
+.slds-modal__content {
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+/* Statistics Card Styling */
+:host ::part(card-title) {
+    font-weight: bold;
+}
+
+/* Make modals responsive */
+@media (max-width: 768px) {
+    .slds-modal__container {
+        width: 95vw !important;
+    }
+}

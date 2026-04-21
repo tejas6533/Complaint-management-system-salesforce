@@ -1,0 +1,254 @@
+<template>
+    <div class="slds-box slds-theme_default">
+        <!-- Header -->
+        <div class="slds-grid slds-wrap slds-gutters_small slds-m-bottom_medium">
+            <div class="slds-col slds-size_1-of-1">
+                <h2 class="slds-text-heading_large">📋 Complaint Management System</h2>
+            </div>
+        </div>
+
+        <!-- Statistics Dashboard -->
+        <div class="slds-grid slds-wrap slds-gutters_small slds-m-bottom_large">
+            <div class="slds-col slds-size_1-of-4 slds-medium-size_1-of-2 slds-small-size_1-of-1">
+                <lightning-card title="Total Cases" icon-name="standard:case">
+                    <div class="slds-text-align_center slds-p-around_medium">
+                        <div class="slds-text-heading_large slds-text-color_success">{totalCases}</div>
+                    </div>
+                </lightning-card>
+            </div>
+            <div class="slds-col slds-size_1-of-4 slds-medium-size_1-of-2 slds-small-size_1-of-1">
+                <lightning-card title="Open Cases" icon-name="standard:task">
+                    <div class="slds-text-align_center slds-p-around_medium">
+                        <div class="slds-text-heading_large slds-text-color_error">{openCases}</div>
+                    </div>
+                </lightning-card>
+            </div>
+            <div class="slds-col slds-size_1-of-4 slds-medium-size_1-of-2 slds-small-size_1-of-1">
+                <lightning-card title="High Priority" icon-name="standard:priority">
+                    <div class="slds-text-align_center slds-p-around_medium">
+                        <div class="slds-text-heading_large slds-text-color_warning">{highPriorityCases}</div>
+                    </div>
+                </lightning-card>
+            </div>
+            <div class="slds-col slds-size_1-of-4 slds-medium-size_1-of-2 slds-small-size_1-of-1">
+                <lightning-card title="Closed Cases" icon-name="standard:campaign">
+                    <div class="slds-text-align_center slds-p-around_medium">
+                        <div class="slds-text-heading_large slds-text-color_success">{closedCases}</div>
+                    </div>
+                </lightning-card>
+            </div>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <lightning-card title="🔍 Search & Filter" class="slds-m-bottom_large">
+            <div class="slds-p-around_medium">
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-3">
+                        <lightning-input
+                            type="search"
+                            placeholder="Search by subject..."
+                            onchange={handleSearch}
+                            icon-name="utility:search">
+                        </lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-3">
+                        <lightning-combobox
+                            name="status"
+                            label="Filter by Status"
+                            options={statusOptions}
+                            value={selectedStatus}
+                            onchange={handleStatusChange}
+                            placeholder="-- Select Status --">
+                        </lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-3">
+                        <lightning-combobox
+                            name="priority"
+                            label="Filter by Priority"
+                            options={priorityOptions}
+                            value={selectedPriority}
+                            onchange={handlePriorityChange}
+                            placeholder="-- Select Priority --">
+                        </lightning-combobox>
+                    </div>
+                </div>
+                <div class="slds-m-top_medium">
+                    <lightning-button
+                        variant="brand"
+                        label="🔄 Refresh"
+                        onclick={handleRefresh}
+                        class="slds-m-right_small">
+                    </lightning-button>
+                    <lightning-button
+                        variant="success"
+                        label="➕ New Case"
+                        onclick={handleOpenCreateModal}>
+                    </lightning-button>
+                </div>
+            </div>
+        </lightning-card>
+
+        <!-- Cases Table -->
+        <lightning-card title="📊 Cases" class="slds-m-bottom_large">
+            <div class="slds-p-around_medium">
+                <div if:true={cases}>
+                    <lightning-datatable
+                        key-field="Id"
+                        data={cases}
+                        columns={columns}
+                        onrowaction={handleRowAction}
+                        hide-checkbox-column>
+                    </lightning-datatable>
+                </div>
+                <div if:false={cases} class="slds-align_absolute-center slds-p-around_medium">
+                    <p>No cases found</p>
+                </div>
+            </div>
+        </lightning-card>
+
+        <!-- Create Case Modal -->
+        <template if:true={showCreateModal}>
+            <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header slds-theme_alert-texture">
+                        <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={handleCloseCreateModal}>
+                            <lightning-icon icon-name="utility:close" alternative-text="close" variant="inverse"></lightning-icon>
+                        </button>
+                        <h2 id="modal-heading-01" class="slds-text-heading_medium">Create New Case</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <lightning-input
+                            type="text"
+                            label="Subject"
+                            placeholder="Enter case subject"
+                            value={newCaseSubject}
+                            onchange={handleSubjectChange}
+                            class="slds-m-bottom_small">
+                        </lightning-input>
+                        <lightning-textarea
+                            label="Description"
+                            placeholder="Enter detailed description"
+                            value={newCaseDescription}
+                            onchange={handleDescriptionChange}
+                            class="slds-m-bottom_small">
+                        </lightning-textarea>
+                        <lightning-combobox
+                            name="priority"
+                            label="Priority"
+                            options={priorityOptions}
+                            value={newCasePriority}
+                            onchange={handleNewCasePriorityChange}>
+                        </lightning-combobox>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button
+                            variant="neutral"
+                            label="Cancel"
+                            onclick={handleCloseCreateModal}>
+                        </lightning-button>
+                        <lightning-button
+                            variant="success"
+                            label="Create Case"
+                            onclick={handleCreateCase}>
+                        </lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+        <!-- Case Details Modal -->
+        <template if:true={showDetailsModal}>
+            <section role="dialog" tabindex="-1" aria-labelledby="detail-modal-heading" aria-modal="true" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container slds-modal__container_large">
+                    <header class="slds-modal__header slds-theme_shade">
+                        <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={handleCloseDetailsModal}>
+                            <lightning-icon icon-name="utility:close" alternative-text="close" variant="inverse"></lightning-icon>
+                        </button>
+                        <h2 id="detail-modal-heading" class="slds-text-heading_medium">Case Details</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <template if:true={selectedCase}>
+                            <div class="slds-grid slds-wrap slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element slds-m-bottom_medium">
+                                        <label class="slds-form-element__label">Subject</label>
+                                        <div class="slds-form-element__control">
+                                            <div class="slds-text-body_regular">{selectedCase.Subject}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element slds-m-bottom_medium">
+                                        <label class="slds-form-element__label">Status</label>
+                                        <div class="slds-form-element__control">
+                                            <lightning-combobox
+                                                name="status"
+                                                options={statusOptions}
+                                                value={selectedCase.Status}
+                                                onchange={handleStatusDetailsChange}>
+                                            </lightning-combobox>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element slds-m-bottom_medium">
+                                        <label class="slds-form-element__label">Priority</label>
+                                        <div class="slds-form-element__control">
+                                            <div class="slds-text-body_regular">{selectedCase.Priority}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element slds-m-bottom_medium">
+                                        <label class="slds-form-element__label">Owner</label>
+                                        <div class="slds-form-element__control">
+                                            <div class="slds-text-body_regular">{selectedCase.Owner.Name}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1">
+                                    <div class="slds-form-element slds-m-bottom_medium">
+                                        <label class="slds-form-element__label">Description</label>
+                                        <div class="slds-form-element__control">
+                                            <lightning-textarea
+                                                value={selectedCase.Description}
+                                                onchange={handleDescriptionDetailsChange}>
+                                            </lightning-textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1">
+                                    <div class="slds-form-element">
+                                        <label class="slds-form-element__label">Created Date</label>
+                                        <div class="slds-form-element__control">
+                                            <div class="slds-text-body_regular">{formattedCreatedDate}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button
+                            variant="destructive"
+                            label="🗑️ Delete"
+                            onclick={handleDeleteCase}>
+                        </lightning-button>
+                        <lightning-button
+                            variant="neutral"
+                            label="Close"
+                            onclick={handleCloseDetailsModal}>
+                        </lightning-button>
+                        <lightning-button
+                            variant="brand"
+                            label="💾 Save"
+                            onclick={handleSaveDetails}>
+                        </lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </div>
+</template>
